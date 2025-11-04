@@ -1,5 +1,7 @@
 # Doorstep30
 
+<img src="image.png" alt="Логотип" width="500">
+
 A peer-to-peer marketplace mobile app that works offline using Bluetooth Low Energy (BLE). Connect with neighbors to trade goods, services, and find local activities.
 
 ## Features
