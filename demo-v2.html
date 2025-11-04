@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doorstep30 - Маркетплейс для соседей</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#22C55E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Doorstep30">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            padding-bottom: 80px; /* Место для нижней навигации */
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        
+        /* Новый компактный header */
+        .header {
+            background: #22C55E;
+            color: white;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+        
+        .menu-btn, .notification-btn, .refresh-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        
+        .menu-btn:hover, .notification-btn:hover, .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification-btn {
+            filter: brightness(0) invert(1);
+            font-size: 14px;
+        }
+        
+        .header h1 {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+            color: white;
+            font-family: 'Charter', 'Times New Roman', serif;
+            letter-spacing: -0.5px;
+        }
+        
+        
+        /* Убираем старую навигацию */
+        .nav {
+            display: none;
+        }
+        
+        /* Вкладка создания */
+        .create-container {
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .create-container h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 32px;
+        }
+        
+        .create-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        
+        .create-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .create-option:hover {
+            border-color: #22C55E;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.15);
+        }
+        
+        .create-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+        
+        .create-option h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .create-option p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.4;
+        }
+        
+        /* Основной контент */
+        .content {
+            padding: 20px 16px;
+        }
+        
+        /* Карточки объявлений */
+        .ad-card {
+            background: white;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .ad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        
+        .ad-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            flex: 1;
+            margin-right: 12px;
+            line-height: 1.4;
+        }
+        
+        .ad-price {
+            color: #22C55E;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .ad-description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+        
+        .ad-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+        
+        .signal-bar {
+            width: 3px;
+            background: #e2e8f0;
+            border-radius: 1.5px;
+        }
+        
+        .signal-bar.active {
+            background: #22C55E;
+        }
+        
+        .signal-bar:nth-child(1) { height: 4px; }
+        .signal-bar:nth-child(2) { height: 8px; }
+        .signal-bar:nth-child(3) { height: 12px; }
+        .signal-bar:nth-child(4) { height: 16px; }
+        .signal-bar:nth-child(5) { height: 20px; }
+        
+        .distance {
+            font-size: 12px;
+            color: #64748b;
+            margin-left: 8px;
+        }
+        
+        .chat-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #22C55E;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chat-btn:hover {
+            background: #22C55E;
+            color: white;
+        }
+        
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        
+        .empty-text {
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        
+        .start-scan-button {
+            background: #22C55E;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .start-scan-button:hover {
+            background: #16a34a;
+        }
+        
+        /* Фильтры */
+        .filter-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        
+        .filter-button {
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #64748b;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        
+        .filter-button.active {
+            background: #22C55E;
+            color: white;
+        }
+        
+        /* Новая нижняя навигация */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 80px;
+            padding: 12px 0 24px 0; /* Равномерный отступ */
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+            width: 90px;
+            height: 70px;
+            justify-content: center;
+        }
+        
+        .nav-item.active {
+            background: #f0fdf4;
+        }
+        
+        .nav-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+            color: #64748b;
+            transition: color 0.2s;
+            font-weight: normal;
+        }
+        
+        .nav-item.active .nav-icon {
+            color: #22C55E;
+        }
+        
+        .nav-label {
+            font-size: 10px;
+            font-weight: 500;
+            color: #64748b;
+            transition: color 0.2s;
+        }
+        
+        .nav-item.active .nav-label {
+            color: #22C55E;
+        }
+        
+        /* Кнопка создания (центральная) */
+        .create-button {
+            background: none;
+            color: #22C55E;
+            border: none;
+            width: 40px;
+            height: 40px;
+            font-size: 48px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0;
+            margin-top: -16px;
+            font-weight: bold;
+        }
+        
+        .create-button:hover {
+            transform: scale(1.1);
+            color: #16a34a;
+        }
+        
+        /* Скрытие контента */
+        .tab-content {
+            display: block;
+        }
+        
+        .tab-content.hidden {
+            display: none;
+        }
+        
+        /* Анимации */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 375px) {
+            .content {
+                padding: 16px 12px;
+            }
+            
+            .header {
+                padding: 12px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+        }
+        
+        /* Меню */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+        }
+
+        .menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100%;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1001;
+            transition: left 0.3s ease;
+            padding: 80px 20px 20px;
+        }
+
+        .menu.show {
+            left: 0;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f8f8f8;
+        }
+
+        .menu-item-icon {
+            font-size: 20px;
+            margin-right: 12px;
+            width: 24px;
+        }
+
+        .menu-item-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        /* Экран настроек местоположения */
+        .settings-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1002;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .settings-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #22C55E;
+            color: white;
+        }
+
+        .settings-back {
+            font-size: 24px;
+            margin-right: 16px;
+            cursor: pointer;
+        }
+
+        .settings-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .settings-content {
+            padding: 20px;
+        }
+
+        .settings-section {
+            margin-bottom: 32px;
+        }
+
+        .settings-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .location-method {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .location-method.active {
+            border-color: #22C55E;
+            background: #f0fdf4;
+        }
+
+        .location-method input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .location-method-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .location-controls {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f8f8f8;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .location-controls.active {
+            display: block;
+        }
+
+        .location-info {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .location-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .location-info-label {
+            font-weight: 500;
+            color: #666;
+        }
+
+        .location-info-value {
+            color: #333;
+            font-family: monospace;
+        }
+
+        .location-status {
+            margin-top: 12px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .location-button {
+            width: 100%;
+            padding: 12px;
+            background: #22C55E;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: background 0.2s;
+        }
+
+        .location-button:hover {
+            background: #16a34a;
+        }
+
+        .location-button.secondary {
+            background: #6b7280;
+        }
+
+        .location-button.secondary:hover {
+            background: #4b5563;
+        }
+
+        .manual-input {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .manual-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .manual-input input:focus {
+            outline: none;
+            border-color: #22C55E;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .instructions {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+        }
+
+        .instructions-title {
+            font-weight: bold;
+            color: #92400e;
+            margin-bottom: 8px;
+        }
+
+        .instructions-text {
+            color: #92400e;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* Экран профиля */
+        .profile-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            z-index: 1002;
+            display: none;
+            overflow-y: auto;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            background: #22C55E;
+            color: white;
+        }
+
+        .profile-back {
+            font-size: 24px;
+            margin-right: 16px;
+            cursor: pointer;
+        }
+
+        .profile-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .profile-content {
+            padding: 20px;
+        }
+
+        .profile-section {
+            margin-bottom: 32px;
+        }
+
+        .profile-section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .profile-info {
+            background: #f8f8f8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22C55E, #16a34a);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            margin: 0 auto 16px;
+            font-weight: bold;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .profile-details {
+            text-align: center;
+        }
+
+        .profile-detail {
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .profile-detail-label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .profile-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .profile-button.primary {
+            background: #22C55E;
+            color: white;
+        }
+
+        .profile-button.primary:hover {
+            background: #16a34a;
+        }
+
+        .profile-button.secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+
+        .profile-button.secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .profile-edit-form {
+            display: none;
+        }
+
+        .profile-edit-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #22C55E;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: #22C55E;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+
+        .privacy-setting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .privacy-setting-info {
+            flex: 1;
+        }
+
+        .privacy-setting-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .privacy-setting-description {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .privacy-setting-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .privacy-toggle {
+            width: 48px;
+            height: 24px;
+            background: #d1d5db;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .privacy-toggle.active {
+            background: #22C55E;
+        }
+
+        .privacy-toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .privacy-toggle.active::after {
+            transform: translateX(24px);
+        }
+
+        .privacy-status {
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #22C55E;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Адаптивность для планшетов и десктопов */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 600px; /* Увеличиваем ширину контента */
+                margin: 0 auto; /* Центрируем контейнер */
+            }
+            
+            .header {
+                max-width: 600px;
+                margin: 0 auto;
+                left: 0;
+                transform: none;
+            }
+            
+            .filter-buttons {
+                max-width: 600px;
+                margin: 0 auto;
+            }
+            
+            .bottom-nav {
+                max-width: 600px;
+                left: 50%;
+                transform: translateX(-50%);
+                margin: 0;
+            }
+
+            .settings-screen {
+                max-width: 600px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            }
+
+            .profile-screen {
+                max-width: 600px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Новый компактный header -->
+        <div class="header">
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+            <div class="header-center">
+                <h1>Doorstep30</h1>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn" onclick="showNotifications()">🔔</button>
+                <button class="refresh-btn" onclick="refreshData()">↻</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- Объявления Tab -->
+            <div id="marketplace" class="tab-content">
+                <div class="filter-container">
+                    <button class="filter-button active" onclick="filterAds('all')">Все</button>
+                    <button class="filter-button" onclick="filterAds('sell')">Продажа</button>
+                    <button class="filter-button" onclick="filterAds('service')">Услуги</button>
+                    <button class="filter-button" onclick="filterAds('giveaway')">Даром</button>
+                </div>
+                
+                <div id="ads-container">
+                    <div class="ad-card fade-in">
+                        <div class="ad-header">
+                            <div class="ad-title">Продаю iPhone 13</div>
+                            <div class="ad-price">45 000 ₽</div>
+                        </div>
+                        <div class="ad-description">Отличное состояние, 128GB, черный. Покупал год назад, все работает идеально.</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                </div>
+                                <span class="distance">25м</span>
+                            </div>
+                            <button class="chat-btn" onclick="openChat()">💬 Чат</button>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-card fade-in">
+                        <div class="ad-header">
+                            <div class="ad-title">Ремонт компьютеров</div>
+                            <div class="ad-price">2 000 ₽</div>
+                        </div>
+                        <div class="ad-description">Настройка, установка ПО, диагностика. Опыт 10 лет. Выезд на дом.</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                </div>
+                                <span class="distance">80м</span>
+                            </div>
+                            <button class="chat-btn" onclick="openChat()">💬 Чат</button>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-card fade-in">
+                        <div class="ad-header">
+                            <div class="ad-title">Отдам диван даром</div>
+                            <div class="ad-price">Бесплатно</div>
+                        </div>
+                        <div class="ad-description">Угловой диван, хорошее состояние. Самовывоз. Звоните!</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                </div>
+                                <span class="distance">150м</span>
+                            </div>
+                            <button class="chat-btn" onclick="openChat()">💬 Чат</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- События Tab -->
+            <div id="events" class="tab-content hidden">
+                <div class="filter-container">
+                    <button class="filter-button active" onclick="filterEvents('all')">Все</button>
+                    <button class="filter-button" onclick="filterEvents('drinking')">🍷 Побухать</button>
+                    <button class="filter-button" onclick="filterEvents('sports')">⚽ Спорт</button>
+                    <button class="filter-button" onclick="filterEvents('party')">🎉 Тусовка</button>
+                </div>
+                
+                <div class="ad-card fade-in">
+                    <div class="ad-header">
+                        <div class="ad-title">🍷 Ищу компанию для вина</div>
+                        <div class="ad-price">Сегодня 20:00</div>
+                    </div>
+                    <div class="ad-description">Хочу выпить вина вечером, кто со мной? Есть хорошее красное вино. Возраст 25-35 лет.</div>
+                    <div class="ad-footer">
+                        <div class="signal-indicator">
+                            <div class="signal-bars">
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar"></div>
+                            </div>
+                            <span class="distance">45м</span>
+                        </div>
+                        <button class="chat-btn" onclick="openChat()">💬 Написать</button>
+                    </div>
+                </div>
+                
+                <div class="ad-card fade-in">
+                    <div class="ad-header">
+                        <div class="ad-title">⚽ Футбол в парке</div>
+                        <div class="ad-price">Завтра 18:00</div>
+                    </div>
+                    <div class="ad-description">Собираемся играть в футбол в парке. Нужно еще 2-3 человека. Любой уровень!</div>
+                    <div class="ad-footer">
+                        <div class="signal-indicator">
+                            <div class="signal-bars">
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar"></div>
+                                <div class="signal-bar"></div>
+                            </div>
+                            <span class="distance">120м</span>
+                        </div>
+                        <button class="chat-btn" onclick="openChat()">💬 Написать</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Вкладка создания -->
+        <div id="create" class="tab-content hidden">
+            <div class="create-container">
+                <h2>Что хотите создать?</h2>
+                
+                <div class="create-options">
+                    <div class="create-option" onclick="createMarketplaceAd()">
+                        <div class="create-icon">■</div>
+                        <h3>Объявление</h3>
+                        <p>Продать, купить или отдать вещь</p>
+                    </div>
+                    
+                    <div class="create-option" onclick="createCompanionEvent()">
+                        <div class="create-icon">○</div>
+                        <h3>Событие</h3>
+                        <p>Найти компанию для досуга</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Новая нижняя навигация -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="showTab('marketplace')">
+                <div class="nav-icon">■</div>
+                <div class="nav-label">Объявления</div>
+            </div>
+            
+            <button class="create-button" onclick="createAd()">
+                +
+            </button>
+            
+            <div class="nav-item" onclick="showTab('events')">
+                <div class="nav-icon">●</div>
+                <div class="nav-label">События</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Меню -->
+    <div class="menu-overlay" id="menu-overlay" onclick="closeMenu()"></div>
+    <div class="menu" id="menu">
+        <div class="menu-item" onclick="showLocationSettings()">
+            <div class="menu-item-icon">📍</div>
+            <div class="menu-item-text">Моё местоположение</div>
+        </div>
+        <div class="menu-item" onclick="showProfile()">
+            <div class="menu-item-icon">👤</div>
+            <div class="menu-item-text">Профиль</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-item-icon">⭐</div>
+            <div class="menu-item-text">Избранное</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-item-icon">⚙️</div>
+            <div class="menu-item-text">Настройки</div>
+        </div>
+        <div class="menu-item">
+            <div class="menu-item-icon">❓</div>
+            <div class="menu-item-text">Помощь</div>
+        </div>
+    </div>
+
+    <!-- Экран настроек местоположения -->
+    <div class="settings-screen" id="location-settings">
+        <div class="settings-header">
+            <div class="settings-back" onclick="closeLocationSettings()">←</div>
+            <div class="settings-title">Моё местоположение</div>
+        </div>
+        
+        <div class="settings-content">
+            <div class="settings-section">
+                <div class="settings-section-title">Способ определения местоположения</div>
+                
+                <div class="location-method active">
+                    <input type="radio" name="locationMethod" value="auto" checked onchange="toggleLocationMethod('auto')">
+                    <div class="location-method-label">Автоматический (GPS)</div>
+                </div>
+                
+                <div class="location-controls active" id="auto-controls">
+                    <div class="location-info">
+                        <div class="location-info-item">
+                            <div class="location-info-label">Широта:</div>
+                            <div class="location-info-value" id="current-lat">55.755814</div>
+                        </div>
+                        <div class="location-info-item">
+                            <div class="location-info-label">Долгота:</div>
+                            <div class="location-info-value" id="current-lng">37.617635</div>
+                        </div>
+                    </div>
+                    <div class="location-status" id="location-status">📍 Текущие координаты</div>
+                    <button class="location-button" onclick="updateLocation()">
+                        🎯 Обновить и зафиксировать местоположение
+                    </button>
+                </div>
+
+                <div class="location-method">
+                    <input type="radio" name="locationMethod" value="manual" onchange="toggleLocationMethod('manual')">
+                    <div class="location-method-label">Ручной ввод</div>
+                </div>
+                
+                <div class="location-controls" id="manual-controls">
+                    <div class="manual-input">
+                        <input type="text" id="manual-lat" placeholder="Широта (например: 55.755814)">
+                        <input type="text" id="manual-lng" placeholder="Долгота (например: 37.617635)">
+                    </div>
+                    <button class="location-button" onclick="saveManualLocation()">
+                        💾 Сохранить координаты
+                    </button>
+                    <button class="location-button secondary" onclick="showInstructions()">
+                        📖 Как узнать координаты?
+                    </button>
+                    <div class="instructions" id="instructions" style="display: none;">
+                        <div class="instructions-title">📖 Как узнать свои координаты:</div>
+                        <div class="instructions-text">
+                            <strong>Яндекс Карты:</strong><br>
+                            1. Откройте maps.yandex.ru<br>
+                            2. Нажмите на ваше местоположение<br>
+                            3. В адресной строке появятся координаты<br><br>
+                            
+                            <strong>Google Карты:</strong><br>
+                            1. Откройте maps.google.com<br>
+                            2. Кликните правой кнопкой на ваше место<br>
+                            3. Выберите "Что здесь?"<br>
+                            4. Координаты появятся внизу<br><br>
+                            
+                            <strong>Мобильные приложения:</strong><br>
+                            • Яндекс.Карты<br>
+                            • Google Maps<br>
+                            • 2ГИС
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Настройки фильтрации</div>
+                <div class="location-info">
+                    <div class="location-info-item">
+                        <div class="location-info-label">Максимальное расстояние:</div>
+                        <div class="location-info-value">2 км</div>
+                    </div>
+                    <div class="location-info-item">
+                        <div class="location-info-label">Показывать из других районов:</div>
+                        <div class="location-info-value">Нет</div>
+                    </div>
+                </div>
+                <button class="location-button secondary">
+                    ⚙️ Дополнительные настройки
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Экран профиля -->
+    <div class="profile-screen" id="profile-screen">
+        <div class="profile-header">
+            <div class="profile-back" onclick="closeProfile()">←</div>
+            <div class="profile-title">Профиль</div>
+        </div>
+        
+        <div class="profile-content">
+            <!-- Просмотр профиля -->
+            <div id="profile-view">
+                <div class="profile-section">
+                    <div class="profile-info">
+                        <div class="profile-avatar">А</div>
+                        <div class="profile-name" id="profile-name">Анна Петрова</div>
+                        <div class="profile-details">
+                            <div class="profile-detail">
+                                <span class="profile-detail-label">Телефон:</span>
+                                <span id="profile-phone">+7 (999) 123-45-67</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="profile-detail-label">Описание:</span>
+                                <span id="profile-description">Люблю читать книги и гулять с собакой</span>
+                            </div>
+                            <div class="profile-detail">
+                                <span class="profile-detail-label">ID устройства:</span>
+                                <span style="font-family: monospace; font-size: 12px;">device_abc123</span>
+                            </div>
+                        </div>
+                        <div class="profile-actions">
+                            <button class="profile-button primary" onclick="editProfile()">
+                                ✏️ Редактировать
+                            </button>
+                            <button class="profile-button secondary" onclick="alert('Функция в разработке')">
+                                📸 Фото
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Статистика</div>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">12</div>
+                            <div class="stat-label">Объявлений</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">8</div>
+                            <div class="stat-label">Событий</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">45</div>
+                            <div class="stat-label">Соседей</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">23</div>
+                            <div class="stat-label">Сообщений</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <div class="profile-section-title">Настройки приватности</div>
+                    
+                    <div class="privacy-setting">
+                        <div class="privacy-setting-info">
+                            <div class="privacy-setting-title">Показывать телефон</div>
+                            <div class="privacy-setting-description">Другие пользователи смогут видеть ваш номер телефона</div>
+                        </div>
+                        <div class="privacy-setting-control">
+                            <div class="privacy-toggle active" onclick="togglePrivacyToggle('show-phone')"></div>
+                            <div class="privacy-status" id="show-phone-status" style="color: #22C55E;">Включено</div>
+                        </div>
+                    </div>
+
+                    <div class="privacy-setting">
+                        <div class="privacy-setting-info">
+                            <div class="privacy-setting-title">Показывать местоположение</div>
+                            <div class="privacy-setting-description">Другие смогут видеть ваше приблизительное местоположение</div>
+                        </div>
+                        <div class="privacy-setting-control">
+                            <div class="privacy-toggle" onclick="togglePrivacyToggle('show-location')"></div>
+                            <div class="privacy-status" id="show-location-status" style="color: #ef4444;">Выключено</div>
+                        </div>
+                    </div>
+
+                    <div class="privacy-setting">
+                        <div class="privacy-setting-info">
+                            <div class="privacy-setting-title">Получать уведомления</div>
+                            <div class="privacy-setting-description">Push-уведомления о новых сообщениях и объявлениях</div>
+                        </div>
+                        <div class="privacy-setting-control">
+                            <div class="privacy-toggle active" onclick="togglePrivacyToggle('notifications')"></div>
+                            <div class="privacy-status" id="notifications-status" style="color: #22C55E;">Включено</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Редактирование профиля -->
+            <div id="profile-edit" class="profile-edit-form">
+                <div class="profile-section">
+                    <div class="profile-section-title">Редактировать профиль</div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Имя *</label>
+                        <input type="text" class="form-input" id="edit-name" value="Анна Петрова" placeholder="Введите ваше имя">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" class="form-input" id="edit-phone" value="+7 (999) 123-45-67" placeholder="+7 (999) 123-45-67">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-textarea" id="edit-description" placeholder="Расскажите о себе...">Люблю читать книги и гулять с собакой</textarea>
+                    </div>
+                    
+                    <div class="profile-actions">
+                        <button class="profile-button secondary" onclick="cancelEdit()">
+                            ❌ Отмена
+                        </button>
+                        <button class="profile-button primary" onclick="saveProfile()">
+                            💾 Сохранить
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Навигация между вкладками
+        function showTab(tabName) {
+            // Скрываем все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Убираем активный класс с навигации
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Показываем выбранную вкладку
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            // Добавляем активный класс к нажатому элементу
+            event.currentTarget.classList.add('active');
+        }
+        
+        // Фильтры объявлений
+        function filterAds(type) {
+            // Убираем активный класс
+            document.querySelectorAll('#marketplace .filter-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Добавляем активный класс
+            event.target.classList.add('active');
+            
+            // Фильтруем карточки
+            const cards = document.querySelectorAll('#marketplace .ad-card');
+            cards.forEach(card => {
+                const title = card.querySelector('.ad-title').textContent.toLowerCase();
+                const price = card.querySelector('.ad-price').textContent.toLowerCase();
+                
+                let show = true;
+                
+                if (type === 'sell') {
+                    show = title.includes('продаю') || title.includes('iphone') || title.includes('ремонт');
+                } else if (type === 'service') {
+                    show = title.includes('ремонт') || title.includes('настройка');
+                } else if (type === 'giveaway') {
+                    show = title.includes('отдам') || price.includes('бесплатно');
+                }
+                // 'all' показывает все карточки
+                
+                if (show) {
+                    card.style.display = 'block';
+                    card.classList.add('fade-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            console.log('Фильтр объявлений:', type);
+        }
+        
+        // Фильтры событий
+        function filterEvents(type) {
+            // Убираем активный класс
+            document.querySelectorAll('#events .filter-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Добавляем активный класс
+            event.target.classList.add('active');
+            
+            // Фильтруем карточки событий
+            const cards = document.querySelectorAll('#events .ad-card');
+            cards.forEach(card => {
+                const title = card.querySelector('.ad-title').textContent.toLowerCase();
+                
+                let show = true;
+                
+                if (type === 'drinking') {
+                    show = title.includes('вино') || title.includes('выпить') || title.includes('компанию');
+                } else if (type === 'sports') {
+                    show = title.includes('футбол') || title.includes('спорт');
+                } else if (type === 'party') {
+                    show = title.includes('тусовка') || title.includes('вечеринка');
+                }
+                // 'all' показывает все карточки
+                
+                if (show) {
+                    card.style.display = 'block';
+                    card.classList.add('fade-in');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            console.log('Фильтр событий:', type);
+        }
+        
+        // Функции меню
+        function toggleMenu() {
+            const menu = document.getElementById('menu');
+            const overlay = document.getElementById('menu-overlay');
+            
+            if (menu.classList.contains('show')) {
+                menu.classList.remove('show');
+                overlay.style.display = 'none';
+            } else {
+                menu.classList.add('show');
+                overlay.style.display = 'block';
+            }
+        }
+
+        function closeMenu() {
+            const menu = document.getElementById('menu');
+            const overlay = document.getElementById('menu-overlay');
+            menu.classList.remove('show');
+            overlay.style.display = 'none';
+        }
+
+        function showLocationSettings() {
+            closeMenu();
+            document.getElementById('location-settings').style.display = 'block';
+        }
+
+        function showProfile() {
+            closeMenu();
+            document.getElementById('profile-screen').style.display = 'block';
+        }
+
+        function closeLocationSettings() {
+            document.getElementById('location-settings').style.display = 'none';
+        }
+
+        function closeProfile() {
+            document.getElementById('profile-screen').style.display = 'none';
+        }
+
+        function editProfile() {
+            document.getElementById('profile-view').style.display = 'none';
+            document.getElementById('profile-edit').style.display = 'block';
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('edit-name').value;
+            const phone = document.getElementById('edit-phone').value;
+            const description = document.getElementById('edit-description').value;
+            
+            if (!name.trim()) {
+                alert('Имя не может быть пустым');
+                return;
+            }
+            
+            // Обновляем отображаемые данные
+            document.getElementById('profile-name').textContent = name;
+            document.getElementById('profile-phone').textContent = phone || 'Не указан';
+            document.getElementById('profile-description').textContent = description || 'Нет описания';
+            
+            // Переключаемся обратно на просмотр
+            document.getElementById('profile-edit').style.display = 'none';
+            document.getElementById('profile-view').style.display = 'block';
+            
+            alert('Профиль сохранен!');
+        }
+
+        function cancelEdit() {
+            document.getElementById('profile-edit').style.display = 'none';
+            document.getElementById('profile-view').style.display = 'block';
+        }
+
+        function togglePrivacySetting(setting) {
+            const checkbox = document.getElementById(setting);
+            const status = document.getElementById(setting + '-status');
+            
+            if (checkbox.checked) {
+                status.textContent = 'Включено';
+                status.style.color = '#22C55E';
+            } else {
+                status.textContent = 'Выключено';
+                status.style.color = '#ef4444';
+            }
+        }
+
+        function togglePrivacyToggle(setting) {
+            const toggle = event.currentTarget;
+            const status = document.getElementById(setting + '-status');
+            
+            if (toggle.classList.contains('active')) {
+                toggle.classList.remove('active');
+                status.textContent = 'Выключено';
+                status.style.color = '#ef4444';
+            } else {
+                toggle.classList.add('active');
+                status.textContent = 'Включено';
+                status.style.color = '#22C55E';
+            }
+        }
+
+        function updateLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        document.getElementById('current-lat').textContent = position.coords.latitude.toFixed(6);
+                        document.getElementById('current-lng').textContent = position.coords.longitude.toFixed(6);
+                        document.getElementById('location-status').textContent = '✅ Местоположение обновлено';
+                        document.getElementById('location-status').style.color = '#22C55E';
+                    },
+                    function(error) {
+                        document.getElementById('location-status').textContent = '❌ Ошибка получения координат';
+                        document.getElementById('location-status').style.color = '#ef4444';
+                    }
+                );
+            } else {
+                document.getElementById('location-status').textContent = '❌ GPS недоступен';
+                document.getElementById('location-status').style.color = '#ef4444';
+            }
+        }
+
+        function saveManualLocation() {
+            const lat = document.getElementById('manual-lat').value;
+            const lng = document.getElementById('manual-lng').value;
+            
+            if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
+                document.getElementById('current-lat').textContent = parseFloat(lat).toFixed(6);
+                document.getElementById('current-lng').textContent = parseFloat(lng).toFixed(6);
+                document.getElementById('location-status').textContent = '✅ Координаты сохранены';
+                document.getElementById('location-status').style.color = '#22C55E';
+                document.getElementById('manual-lat').value = '';
+                document.getElementById('manual-lng').value = '';
+            } else {
+                document.getElementById('location-status').textContent = '❌ Неверные координаты';
+                document.getElementById('location-status').style.color = '#ef4444';
+            }
+        }
+
+        function toggleLocationMethod(method) {
+            // Убираем активный класс со всех методов
+            document.querySelectorAll('.location-method').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Скрываем все контролы
+            document.querySelectorAll('.location-controls').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Активируем выбранный метод
+            event.currentTarget.closest('.location-method').classList.add('active');
+            
+            // Показываем соответствующие контролы
+            if (method === 'auto') {
+                document.getElementById('auto-controls').classList.add('active');
+            } else if (method === 'manual') {
+                document.getElementById('manual-controls').classList.add('active');
+            }
+        }
+
+        function showInstructions() {
+            const instructions = document.getElementById('instructions');
+            instructions.style.display = instructions.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function openSettings() {
+            alert('⚙️ Настройки\n\n• Тема (светлая/тёмная)\n• Уведомления\n• Геолокация\n• Обновить данные');
+        }
+        
+        function openChat() {
+            alert('💬 Чат с соседом\n\nВ реальном приложении здесь будет чат через BLE');
+        }
+        
+        function createAd() {
+            showTab('create');
+        }
+        
+        function createMarketplaceAd() {
+            alert('📋 Создание объявления\n\nВ реальном приложении здесь будет форма для создания объявления о продаже/покупке товаров или услуг');
+        }
+        
+        function createCompanionEvent() {
+            alert('👥 Создание события\n\nВ реальном приложении здесь будет форма для создания события поиска компании (вино, спорт, тусовка и т.д.)');
+        }
+        
+        function showNotifications() {
+            alert('🔔 Уведомления\n\n• Новые объявления рядом\n• Сообщения от соседей\n• Обновления событий');
+        }
+        
+        function refreshData() {
+            alert('↻ Обновление данных\n\nСинхронизация с соседними устройствами через BLE...');
+        }
+        
+        // Анимация при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.ad-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    card.style.transition = 'all 0.3s ease';
+                    
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100);
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

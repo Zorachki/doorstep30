@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doorstep30 - Демо</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#007AFF">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Doorstep30">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: #007AFF;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .nav {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .nav-item {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border-right: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .nav-item:last-child {
+            border-right: none;
+        }
+        
+        .nav-item.active {
+            background: #f0f8ff;
+            color: #007AFF;
+            border-bottom: 2px solid #007AFF;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .ad-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .ad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .ad-title {
+            font-size: 16px;
+            font-weight: 600;
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .ad-price {
+            color: #007AFF;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .ad-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+        
+        .ad-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .signal-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+        }
+        
+        .signal-bar {
+            width: 3px;
+            background: #e0e0e0;
+            border-radius: 1.5px;
+        }
+        
+        .signal-bar.active {
+            background: #4CAF50;
+        }
+        
+        .signal-bar:nth-child(1) { height: 4px; }
+        .signal-bar:nth-child(2) { height: 8px; }
+        .signal-bar:nth-child(3) { height: 12px; }
+        .signal-bar:nth-child(4) { height: 16px; }
+        .signal-bar:nth-child(5) { height: 20px; }
+        
+        .distance {
+            font-size: 12px;
+            color: #666;
+            margin-left: 8px;
+        }
+        
+        .chat-btn {
+            background: #f0f8ff;
+            border: 1px solid #007AFF;
+            color: #007AFF;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .registration-form {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #0056b3;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-tab {
+            padding: 6px 12px;
+            background: #f0f0f0;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-tab.active {
+            background: #007AFF;
+            color: white;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .signal-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏠 Doorstep30</h1>
+            <p>Маркетплейс для соседей</p>
+        </div>
+        
+        <div class="nav">
+            <div class="nav-item active" onclick="showTab('marketplace')">🏪 Маркетплейс</div>
+            <div class="nav-item" onclick="showTab('companions')">👥 Компания</div>
+            <div class="nav-item" onclick="showTab('create')">➕ Создать</div>
+        </div>
+        
+        <div class="content">
+            <!-- Marketplace Tab -->
+            <div id="marketplace" class="tab-content">
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterAds('all')">Все</div>
+                    <div class="filter-tab" onclick="filterAds('sell')">Продажа</div>
+                    <div class="filter-tab" onclick="filterAds('service')">Услуги</div>
+                    <div class="filter-tab" onclick="filterAds('giveaway')">Даром</div>
+                </div>
+                
+                <div id="ads-container">
+                    <div class="ad-card">
+                        <div class="ad-header">
+                            <div class="ad-title">Продаю iPhone 13</div>
+                            <div class="ad-price">45 000 ₽</div>
+                        </div>
+                        <div class="ad-description">Отличное состояние, 128GB, черный. Покупал год назад, все работает идеально.</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                </div>
+                                <span class="distance">25м</span>
+                            </div>
+                            <button class="chat-btn">💬 Чат</button>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-card">
+                        <div class="ad-header">
+                            <div class="ad-title">Ремонт компьютеров</div>
+                            <div class="ad-price">2 000 ₽</div>
+                        </div>
+                        <div class="ad-description">Настройка, установка ПО, диагностика. Опыт 10 лет. Выезд на дом.</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                </div>
+                                <span class="distance">80м</span>
+                            </div>
+                            <button class="chat-btn">💬 Чат</button>
+                        </div>
+                    </div>
+                    
+                    <div class="ad-card">
+                        <div class="ad-header">
+                            <div class="ad-title">Отдам диван даром</div>
+                            <div class="ad-price">Бесплатно</div>
+                        </div>
+                        <div class="ad-description">Угловой диван, хорошее состояние. Самовывоз. Звоните!</div>
+                        <div class="ad-footer">
+                            <div class="signal-indicator">
+                                <div class="signal-bars">
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar active"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                    <div class="signal-bar"></div>
+                                </div>
+                                <span class="distance">150м</span>
+                            </div>
+                            <button class="chat-btn">💬 Чат</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Companions Tab -->
+            <div id="companions" class="tab-content hidden">
+                <div class="filter-tabs">
+                    <div class="filter-tab active" onclick="filterCompanions('all')">Все</div>
+                    <div class="filter-tab" onclick="filterCompanions('drinking')">🍷 Побухать</div>
+                    <div class="filter-tab" onclick="filterCompanions('party')">🎉 Тусовка</div>
+                    <div class="filter-tab" onclick="filterCompanions('sports')">⚽ Спорт</div>
+                </div>
+                
+                <div class="ad-card">
+                    <div class="ad-header">
+                        <div class="ad-title">🍷 Ищу компанию для вина</div>
+                        <div class="ad-price">Сегодня 20:00</div>
+                    </div>
+                    <div class="ad-description">Хочу выпить вина вечером, кто со мной? Есть хорошее красное вино. Возраст 25-35 лет.</div>
+                    <div class="ad-footer">
+                        <div class="signal-indicator">
+                            <div class="signal-bars">
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar"></div>
+                            </div>
+                            <span class="distance">45м</span>
+                        </div>
+                        <button class="chat-btn">💬 Написать</button>
+                    </div>
+                </div>
+                
+                <div class="ad-card">
+                    <div class="ad-header">
+                        <div class="ad-title">⚽ Футбол в парке</div>
+                        <div class="ad-price">Завтра 18:00</div>
+                    </div>
+                    <div class="ad-description">Собираемся играть в футбол в парке. Нужно еще 2-3 человека. Любой уровень!</div>
+                    <div class="ad-footer">
+                        <div class="signal-indicator">
+                            <div class="signal-bars">
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar active"></div>
+                                <div class="signal-bar"></div>
+                                <div class="signal-bar"></div>
+                            </div>
+                            <span class="distance">120м</span>
+                        </div>
+                        <button class="chat-btn">💬 Написать</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Create Tab -->
+            <div id="create" class="tab-content hidden">
+                <div class="registration-form">
+                    <h3>Создать объявление</h3>
+                    <div class="form-group">
+                        <label class="form-label">Тип объявления</label>
+                        <select class="form-input">
+                            <option>Продажа</option>
+                            <option>Покупка</option>
+                            <option>Услуга</option>
+                            <option>Даром</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Заголовок</label>
+                        <input type="text" class="form-input" placeholder="Краткое описание">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Описание</label>
+                        <textarea class="form-input form-textarea" placeholder="Подробное описание..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Цена (₽)</label>
+                        <input type="number" class="form-input" placeholder="0">
+                    </div>
+                    <button class="btn">Создать объявление</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.remove('hidden');
+            
+            // Add active class to clicked nav item
+            event.target.classList.add('active');
+        }
+        
+        function filterAds(type) {
+            // Remove active class from all filter tabs
+            document.querySelectorAll('#marketplace .filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Here you would filter the ads based on type
+            console.log('Filtering ads by type:', type);
+        }
+        
+        function filterCompanions(type) {
+            // Remove active class from all filter tabs
+            document.querySelectorAll('#companions .filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            // Here you would filter the companion ads based on type
+            console.log('Filtering companions by type:', type);
+        }
+        
+        // Add click handlers for chat buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('chat-btn')) {
+                alert('Чат с соседом открыт! 💬\n\nВ реальном приложении здесь будет чат с продавцом через BLE.');
+            }
+        });
+        
+        // Add click handlers for create button
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('btn')) {
+                alert('Объявление создано! ✅\n\nВ реальном приложении оно будет передано соседям через Bluetooth.');
+            }
+        });
+    </script>
+</body>
+</html>
